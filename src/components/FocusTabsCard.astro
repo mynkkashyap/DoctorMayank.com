@@ -1,0 +1,202 @@
+---
+import { FOCUS_TABS } from '../data/profile';
+---
+
+<section id="focus" class="bento-card span-7 focus-card" aria-label="Core focus areas">
+  <div class="focus-top">
+    <span class="eyebrow">✦ Focus Areas</span>
+
+    <div class="focus-tabs" role="tablist" aria-label="Focus categories">
+      {FOCUS_TABS.map((tab, index) => (
+        <button
+          type="button"
+          role="tab"
+          id={`focus-tab-${tab.id}`}
+          class:list={['focus-tab', { 'is-active': index === 0 }]}
+          aria-selected={index === 0 ? 'true' : 'false'}
+          aria-controls={`focus-panel-${tab.id}`}
+          tabindex={index === 0 ? 0 : -1}
+          data-focus-tab={tab.id}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  {FOCUS_TABS.map((tab, index) => (
+    <article
+      id={`focus-panel-${tab.id}`}
+      role="tabpanel"
+      aria-labelledby={`focus-tab-${tab.id}`}
+      class:list={['focus-panel', { 'is-hidden': index !== 0 }]}
+      data-focus-panel={tab.id}
+    >
+      <p class="focus-eyebrow mono">{tab.eyebrow}</p>
+      <h2 class="focus-heading">{tab.heading}</h2>
+      <p class="focus-summary">{tab.summary}</p>
+
+      <ul class="focus-list">
+        {tab.points.map((point) => (
+          <li>{point}</li>
+        ))}
+      </ul>
+
+      <div class="focus-tags">
+        {tab.tags.map((tag) => (
+          <span class="tag mono">{tag}</span>
+        ))}
+      </div>
+    </article>
+  ))}
+</section>
+
+<style>
+  .focus-card {
+    padding: 1.65rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .focus-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .focus-tabs {
+    display: inline-flex;
+    padding: 0.25rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    gap: 0.2rem;
+  }
+
+  .focus-tab {
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 0.36rem 0.85rem;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .focus-tab:hover {
+    color: var(--text);
+  }
+
+  .focus-tab.is-active {
+    color: #fff;
+    background: linear-gradient(120deg, #0891b2, #7c3aed);
+  }
+
+  .focus-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    animation: panelFade 0.28s ease;
+  }
+
+  .focus-panel.is-hidden {
+    display: none;
+  }
+
+  @keyframes panelFade {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .focus-eyebrow {
+    margin: 0;
+    font-size: 0.74rem;
+    color: var(--violet);
+  }
+
+  .focus-heading {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+    line-height: 1.2;
+  }
+
+  .focus-summary {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.94rem;
+  }
+
+  .focus-list {
+    margin: 0;
+    padding-left: 1.15rem;
+    display: grid;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+
+  .focus-list li::marker {
+    color: var(--cyan);
+  }
+
+  .focus-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.15rem;
+  }
+
+  .tag {
+    font-size: 0.72rem;
+    padding: 0.28rem 0.62rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text-muted);
+  }
+</style>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-focus-tab]'));
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-focus-panel]'));
+
+  const activate = (id: string, moveFocus = false) => {
+    tabs.forEach((tab) => {
+      const active = tab.dataset.focusTab === id;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      if (active && moveFocus) tab.focus();
+    });
+
+    panels.forEach((panel) => {
+      panel.classList.toggle('is-hidden', panel.dataset.focusPanel !== id);
+    });
+  };
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => {
+      if (tab.dataset.focusTab) activate(tab.dataset.focusTab);
+    });
+
+    tab.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      event.preventDefault();
+      const delta = event.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(index + delta + tabs.length) % tabs.length];
+      if (next.dataset.focusTab) activate(next.dataset.focusTab, true);
+    });
+  });
+</script>
