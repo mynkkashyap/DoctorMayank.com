@@ -1,0 +1,52 @@
+<div id="mk-toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<style>
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 1.5rem;
+    z-index: 60;
+    transform: translate(-50%, 16px);
+    opacity: 0;
+    pointer-events: none;
+    padding: 0.65rem 1.05rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated-strong);
+    color: var(--text);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.65);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    white-space: nowrap;
+    max-width: calc(100vw - 2rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+
+  .toast.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+</style>
+
+<script>
+  const toastEl = document.getElementById('mk-toast');
+  let hideTimer: number | undefined;
+
+  window.addEventListener('mk-toast', (event) => {
+    const custom = event as CustomEvent<{ message?: string }>;
+    const msg = custom.detail?.message;
+    if (!toastEl || !msg) return;
+
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-visible');
+
+    window.clearTimeout(hideTimer);
+    hideTimer = window.setTimeout(() => {
+      toastEl.classList.remove('is-visible');
+    }, 2400);
+  });
+</script>
