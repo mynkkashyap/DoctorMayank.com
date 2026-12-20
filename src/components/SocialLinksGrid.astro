@@ -1,0 +1,153 @@
+---
+import { SOCIAL_LINKS } from '../data/profile';
+---
+
+<section id="connect" class="span-12 connect-section" aria-label="Domains and social profiles">
+  <div class="section-head">
+    <span class="eyebrow">◈ Domains &amp; Channels</span>
+    <span class="hint">Click any tile to visit, or use the quick-copy button</span>
+  </div>
+
+  <div class="social-grid">
+    {SOCIAL_LINKS.map((item) => (
+      <div class:list={['bento-card social-card', `accent-${item.accent}`]}>
+        <a
+          href={item.href}
+          class="social-link"
+          target={item.external ? '_blank' : undefined}
+          rel={item.external ? 'noopener noreferrer' : undefined}
+        >
+          <span class="social-label mono">{item.label}</span>
+          <strong class="social-handle">{item.handle}</strong>
+          <span class="social-note">{item.note}</span>
+        </a>
+
+        <button
+          type="button"
+          class="social-copy mono"
+          data-copy={item.copyValue}
+          data-copy-label={`Copied ${item.label}: ${item.copyValue}`}
+          aria-label={`Copy ${item.label}`}
+        >
+          Copy
+        </button>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .connect-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    margin-top: 0.25rem;
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-inline: 0.2rem;
+  }
+
+  .hint {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+  }
+
+  .social-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .social-card {
+    padding: 1.2rem 1.25rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-radius: var(--radius-lg);
+  }
+
+  .social-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .social-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .social-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--tile-accent, var(--cyan));
+  }
+
+  .social-handle {
+    font-family: var(--font-display);
+    font-size: 1.04rem;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .social-note {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+  }
+
+  .social-copy {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    padding: 0.3rem 0.62rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .social-copy:hover {
+    border-color: var(--tile-accent, var(--cyan));
+    color: var(--text);
+  }
+
+  .accent-cyan {
+    --tile-accent: var(--cyan);
+  }
+  .accent-violet {
+    --tile-accent: var(--violet);
+  }
+  .accent-pink {
+    --tile-accent: var(--pink);
+  }
+  .accent-amber {
+    --tile-accent: var(--amber);
+  }
+  .accent-emerald {
+    --tile-accent: var(--emerald);
+  }
+
+  @media (max-width: 960px) {
+    .social-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .social-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
