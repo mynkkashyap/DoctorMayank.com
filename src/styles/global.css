@@ -1,0 +1,296 @@
+:root {
+  color-scheme: dark;
+  --bg: #070711;
+  --bg-elevated: rgba(15, 16, 30, 0.72);
+  --bg-elevated-strong: rgba(18, 20, 38, 0.88);
+  --surface-subtle: rgba(255, 255, 255, 0.045);
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(139, 92, 246, 0.42);
+  --text: #f3f4ff;
+  --text-muted: #a1a7c4;
+  --text-dim: #737b9d;
+
+  --cyan: #22d3ee;
+  --violet: #8b5cf6;
+  --pink: #ec4899;
+  --emerald: #34d399;
+  --amber: #fbbf24;
+
+  --glow-a: rgba(139, 92, 246, 0.22);
+  --glow-b: rgba(34, 211, 238, 0.16);
+  --glow-c: rgba(236, 72, 153, 0.14);
+  --card-spot: rgba(139, 92, 246, 0.18);
+  --shadow-card: 0 18px 46px -22px rgba(0, 0, 0, 0.78);
+
+  --radius-xl: 24px;
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f6fc;
+  --bg-elevated: rgba(255, 255, 255, 0.8);
+  --bg-elevated-strong: rgba(255, 255, 255, 0.94);
+  --surface-subtle: rgba(15, 23, 42, 0.045);
+  --border: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(109, 40, 217, 0.36);
+  --text: #0f1328;
+  --text-muted: #4b5575;
+  --text-dim: #647091;
+
+  --cyan: #0891b2;
+  --violet: #7c3aed;
+  --pink: #db2777;
+  --emerald: #059669;
+  --amber: #d97706;
+
+  --glow-a: rgba(124, 58, 237, 0.11);
+  --glow-b: rgba(8, 145, 178, 0.09);
+  --glow-c: rgba(219, 39, 119, 0.08);
+  --card-spot: rgba(124, 58, 237, 0.09);
+  --shadow-card: 0 18px 40px -24px rgba(15, 23, 42, 0.18);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Cosmic ambient aurora backdrop */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -2;
+  background:
+    radial-gradient(62rem 36rem at 12% -6%, var(--glow-a), transparent 62%),
+    radial-gradient(50rem 32rem at 88% 8%, var(--glow-b), transparent 60%),
+    radial-gradient(48rem 28rem at 52% 96%, var(--glow-c), transparent 65%);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  width: min(1140px, 100% - 2rem);
+  margin-inline: auto;
+}
+
+/* Shared Bento Glass Card */
+.bento-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color 0.28s ease,
+    transform 0.28s ease,
+    background-color 0.3s ease;
+}
+
+.bento-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    var(--card-spot),
+    transparent 70%
+  );
+}
+
+.bento-card:hover {
+  border-color: var(--border-strong);
+}
+
+.bento-card:hover::after {
+  opacity: 1;
+}
+
+.bento-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Bento Layout Grid */
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.span-12 {
+  grid-column: span 12;
+}
+.span-8 {
+  grid-column: span 8;
+}
+.span-7 {
+  grid-column: span 7;
+}
+.span-6 {
+  grid-column: span 6;
+}
+.span-5 {
+  grid-column: span 5;
+}
+.span-4 {
+  grid-column: span 4;
+}
+
+/* Gradient Accent Text */
+.gradient-text {
+  background: linear-gradient(120deg, var(--cyan), var(--violet) 52%, var(--pink));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Shared Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.68rem 1.05rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-strong);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn-primary {
+  border-color: transparent;
+  background: linear-gradient(125deg, #06b6d4, #7c3aed 55%, #db2777);
+  color: #ffffff;
+  box-shadow: 0 10px 26px -12px rgba(124, 58, 237, 0.72);
+}
+
+.btn-primary:hover {
+  border-color: transparent;
+  box-shadow: 0 12px 30px -10px rgba(124, 58, 237, 0.9);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.site-footer {
+  margin-top: 2.5rem;
+  padding: 1.5rem 0 2.5rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.site-footer a:hover {
+  color: var(--text);
+}
+
+@media (max-width: 960px) {
+  .span-8,
+  .span-7,
+  .span-6,
+  .span-5,
+  .span-4 {
+    grid-column: span 12;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
