@@ -1,0 +1,245 @@
+---
+import { PROFILE } from '../data/profile';
+---
+
+<dialog id="contact-dialog" class="contact-dialog" aria-labelledby="contact-title">
+  <form id="contact-form" class="contact-inner" method="dialog">
+    <div class="dialog-head">
+      <div>
+        <span class="eyebrow">Direct Mailto Composer</span>
+        <h2 id="contact-title">Message {PROFILE.firstName}</h2>
+      </div>
+      <button type="button" class="close-btn" id="contact-close" aria-label="Close composer">
+        ✕
+      </button>
+    </div>
+
+    <div class="preset-row" role="group" aria-label="Message topic presets">
+      <button type="button" class="preset-btn is-selected" data-preset="Clinical / Collaboration">
+        Clinical
+      </button>
+      <button type="button" class="preset-btn" data-preset="Astro / Web Project">
+        Web &amp; Astro
+      </button>
+      <button type="button" class="preset-btn" data-preset="Quick Hello">
+        Quick Hello
+      </button>
+    </div>
+
+    <label class="field">
+      <span>Your Name</span>
+      <input id="sender-name" type="text" placeholder="Dr. / Alex" autocomplete="name" />
+    </label>
+
+    <label class="field">
+      <span>Subject</span>
+      <input
+        id="mail-subject"
+        type="text"
+        value="Clinical / Collaboration — doctormayank.com"
+        required
+      />
+    </label>
+
+    <label class="field">
+      <span>Message</span>
+      <textarea
+        id="mail-body"
+        rows="4"
+        placeholder="Write a brief note..."
+        required
+      ></textarea>
+    </label>
+
+    <div class="dialog-actions">
+      <button type="submit" class="btn btn-primary">Open Email App ↗</button>
+      <button type="button" class="btn" id="copy-draft">Copy Draft</button>
+      <span class="mono recipient">{PROFILE.email}</span>
+    </div>
+  </form>
+</dialog>
+
+<style>
+  .contact-dialog {
+    width: min(500px, calc(100% - 1.5rem));
+    padding: 0;
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated-strong);
+    color: var(--text);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    box-shadow: 0 28px 80px -20px rgba(0, 0, 0, 0.72);
+  }
+
+  .contact-dialog::backdrop {
+    background: rgba(5, 6, 16, 0.68);
+    backdrop-filter: blur(6px);
+  }
+
+  .contact-inner {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .dialog-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .dialog-head h2 {
+    margin: 0.25rem 0 0;
+    font-family: var(--font-display);
+    font-size: 1.38rem;
+  }
+
+  .close-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    cursor: pointer;
+  }
+
+  .close-btn:hover {
+    border-color: var(--border-strong);
+  }
+
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .preset-btn {
+    padding: 0.34rem 0.75rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .preset-btn.is-selected {
+    color: #fff;
+    border-color: transparent;
+    background: linear-gradient(120deg, #0891b2, #7c3aed);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 0.68rem 0.82rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.9rem;
+    resize: vertical;
+  }
+
+  .field input:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--cyan);
+  }
+
+  .dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.25rem;
+  }
+
+  .recipient {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    margin-left: auto;
+  }
+
+  @media (max-width: 480px) {
+    .recipient {
+      margin-left: 0;
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+  const dialog = document.getElementById('contact-dialog') as HTMLDialogElement | null;
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const closeBtn = document.getElementById('contact-close');
+  const copyDraftBtn = document.getElementById('copy-draft');
+  const nameInput = document.getElementById('sender-name') as HTMLInputElement | null;
+  const subjectInput = document.getElementById('mail-subject') as HTMLInputElement | null;
+  const bodyInput = document.getElementById('mail-body') as HTMLTextAreaElement | null;
+  const presets = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-preset]'));
+  const toEmail = 'mynkkashyap@gmail.com';
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('[data-open-contact]')) {
+      dialog?.showModal();
+    }
+  });
+
+  closeBtn?.addEventListener('click', () => dialog?.close());
+
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+
+  presets.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      presets.forEach((b) => b.classList.remove('is-selected'));
+      btn.classList.add('is-selected');
+      if (subjectInput && btn.dataset.preset) {
+        subjectInput.value = `${btn.dataset.preset} — doctormayank.com`;
+      }
+    });
+  });
+
+  const buildDraft = () => {
+    const sender = nameInput?.value.trim();
+    const subject = subjectInput?.value.trim() || 'Hello from doctormayank.com';
+    const body = bodyInput?.value.trim() || '';
+    const fullBody = sender ? `${body}\n\n— ${sender}` : body;
+    return { subject, fullBody };
+  };
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const { subject, fullBody } = buildDraft();
+    const mailto = `mailto:${toEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(fullBody)}`;
+    window.location.href = mailto;
+    window.dispatchEvent(new CustomEvent('mk-toast', { detail: { message: 'Opening your email app...' } }));
+    dialog?.close();
+  });
+
+  copyDraftBtn?.addEventListener('click', async () => {
+    const { subject, fullBody } = buildDraft();
+    const formatted = `To: ${toEmail}\nSubject: ${subject}\n\n${fullBody}`;
+    try {
+      await navigator.clipboard.writeText(formatted);
+      window.dispatchEvent(new CustomEvent('mk-toast', { detail: { message: 'Email draft copied' } }));
+    } catch {
+      window.dispatchEvent(new CustomEvent('mk-toast', { detail: { message: 'Unable to copy draft' } }));
+    }
+  });
+</script>
