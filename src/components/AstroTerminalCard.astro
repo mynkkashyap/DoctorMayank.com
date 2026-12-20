@@ -1,0 +1,189 @@
+---
+import { TERMINAL_TABS } from '../data/profile';
+---
+
+<section class="bento-card span-5 terminal-card" aria-label="Astro configuration preview">
+  <div class="term-chrome">
+    <div class="term-dots" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+
+    <div class="term-tabs" role="tablist" aria-label="Code snippets">
+      {TERMINAL_TABS.map((tab, index) => (
+        <button
+          type="button"
+          role="tab"
+          id={`term-tab-${tab.id}`}
+          class:list={['term-tab', { 'is-active': index === 0 }]}
+          aria-selected={index === 0 ? 'true' : 'false'}
+          aria-controls={`term-panel-${tab.id}`}
+          data-term-tab={tab.id}
+        >
+          {tab.filename}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="term-body">
+    {TERMINAL_TABS.map((tab, index) => (
+      <div
+        id={`term-panel-${tab.id}`}
+        role="tabpanel"
+        aria-labelledby={`term-tab-${tab.id}`}
+        class:list={['term-panel', { 'is-hidden': index !== 0 }]}
+        data-term-panel={tab.id}
+      >
+        <div class="term-meta">
+          <span class="mono">{tab.langLabel}</span>
+          <button
+            type="button"
+            class="copy-mini mono"
+            data-copy={tab.code}
+            data-copy-label={`Copied ${tab.filename}`}
+          >
+            Copy
+          </button>
+        </div>
+        <pre class="mono"><code>{tab.code}</code></pre>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .terminal-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .term-chrome {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.72rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-subtle);
+  }
+
+  .term-dots {
+    display: flex;
+    gap: 0.36rem;
+    flex-shrink: 0;
+  }
+
+  .term-dots span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .term-dots span:nth-child(1) {
+    background: #f87171;
+  }
+  .term-dots span:nth-child(2) {
+    background: #fbbf24;
+  }
+  .term-dots span:nth-child(3) {
+    background: #34d399;
+  }
+
+  .term-tabs {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .term-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .term-tab {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    padding: 0.28rem 0.58rem;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+  }
+
+  .term-tab:hover {
+    color: var(--text);
+  }
+
+  .term-tab.is-active {
+    color: var(--cyan);
+    background: var(--bg-elevated-strong);
+    border-color: var(--border);
+  }
+
+  .term-body {
+    flex: 1;
+    padding: 0.9rem 1.05rem 1.1rem;
+  }
+
+  .term-panel.is-hidden {
+    display: none;
+  }
+
+  .term-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.65rem;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+  }
+
+  .copy-mini {
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    cursor: pointer;
+  }
+
+  .copy-mini:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  pre {
+    margin: 0;
+    overflow-x: auto;
+    font-size: 0.79rem;
+    line-height: 1.62;
+    color: var(--text);
+  }
+</style>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-term-tab]'));
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-term-panel]'));
+
+  const selectTab = (id: string) => {
+    tabs.forEach((tab) => {
+      const active = tab.dataset.termTab === id;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+    panels.forEach((panel) => {
+      panel.classList.toggle('is-hidden', panel.dataset.termPanel !== id);
+    });
+  };
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      if (tab.dataset.termTab) selectTab(tab.dataset.termTab);
+    });
+  });
+</script>
