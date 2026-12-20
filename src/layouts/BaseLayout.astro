@@ -1,0 +1,139 @@
+---
+import '../styles/global.css';
+import StarfieldCanvas from '../components/StarfieldCanvas.astro';
+import ContactDrawer from '../components/ContactDrawer.astro';
+import Toast from '../components/Toast.astro';
+import { PROFILE } from '../data/profile';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = `${PROFILE.name} — ${PROFILE.role} | ${PROFILE.primaryDomain}`,
+  description = `${PROFILE.name}, ${PROFILE.role} at ${PROFILE.hospital}, ${PROFILE.location}. Astro-powered portfolio hosted on Cloudflare Pages at ${PROFILE.primaryDomain}.`,
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? PROFILE.primaryUrl);
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl.href} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#070711" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl.href} />
+    <meta property="og:image" content={PROFILE.photoUrl} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={PROFILE.photoUrl} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('mk-theme');
+          const theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          document.documentElement.dataset.theme = theme;
+        } catch {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <StarfieldCanvas />
+
+    <div class="container">
+      <slot />
+      <footer class="site-footer">
+        <span>
+          © {new Date().getFullYear()} {PROFILE.name} · {PROFILE.hospital}, {PROFILE.location}
+        </span>
+        <span class="mono">
+          <a href={PROFILE.primaryUrl}>{PROFILE.primaryDomain}</a>
+          {' · '}
+          <a href={PROFILE.secondaryUrl} target="_blank" rel="noopener noreferrer">
+            {PROFILE.secondaryDomain}
+          </a>
+        </span>
+      </footer>
+    </div>
+
+    <ContactDrawer />
+    <Toast />
+
+    <script>
+      const emitToast = (message: string) => {
+        window.dispatchEvent(new CustomEvent('mk-toast', { detail: { message } }));
+      };
+
+      const fallbackCopy = (text: string) => {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand('copy');
+        area.remove();
+        return ok;
+      };
+
+      // Delegated one-click copy handler for any [data-copy] trigger
+      document.addEventListener('click', async (event) => {
+        const target = event.target as HTMLElement | null;
+        const copyTrigger = target?.closest<HTMLElement>('[data-copy]');
+        if (!copyTrigger) return;
+
+        const value = copyTrigger.dataset.copy;
+        if (!value) return;
+        const label = copyTrigger.dataset.copyLabel ?? `Copied ${value}`;
+
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(value);
+          } else {
+            fallbackCopy(value);
+          }
+          emitToast(label);
+        } catch {
+          if (fallbackCopy(value)) {
+            emitToast(label);
+          } else {
+            emitToast('Copy blocked — please copy manually');
+          }
+        }
+      });
+
+      // Delegated cursor spotlight glow on Bento cards
+      document.addEventListener('pointermove', (event) => {
+        const target = event.target as HTMLElement | null;
+        const card = target?.closest<HTMLElement>('.bento-card');
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+        card.style.setProperty('--my', `${event.clientY - rect.top}px`);
+      });
+    </script>
+  </body>
+</html>
