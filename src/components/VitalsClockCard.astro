@@ -1,0 +1,169 @@
+---
+import { PROFILE } from '../data/profile';
+---
+
+<aside class="bento-card span-4 vitals-card" aria-label="Local time and ambient ECG motif">
+  <div class="vitals-header">
+    <span class="eyebrow">● Local Clock</span>
+    <span class="tz-badge mono">IST · UTC+5:30</span>
+  </div>
+
+  <div class="clock-block">
+    <div id="ist-time" class="ist-time mono">--:--:--</div>
+    <div id="ist-date" class="ist-date">Greater Noida, India</div>
+  </div>
+
+  <div class="ecg-shell" aria-hidden="true">
+    <svg viewBox="0 0 360 72" fill="none" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="ecgGrad" x1="0" y1="0" x2="360" y2="0" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#22d3ee" stop-opacity="0.18"></stop>
+          <stop offset="0.5" stop-color="#22d3ee"></stop>
+          <stop offset="0.82" stop-color="#8b5cf6"></stop>
+          <stop offset="1" stop-color="#ec4899" stop-opacity="0.25"></stop>
+        </linearGradient>
+      </defs>
+      <path
+        class="ecg-track"
+        d="M0 38 H68 L80 32 L92 38 H118 L128 10 L140 62 L152 38 H186 L198 28 L210 38 H258 L270 14 L282 60 L294 38 H360"
+        stroke="currentColor"
+        stroke-width="1.5"
+      ></path>
+      <path
+        class="ecg-pulse"
+        d="M0 38 H68 L80 32 L92 38 H118 L128 10 L140 62 L152 38 H186 L198 28 L210 38 H258 L270 14 L282 60 L294 38 H360"
+        stroke="url(#ecgGrad)"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      ></path>
+    </svg>
+  </div>
+
+  <div class="vitals-footer">
+    <span>{PROFILE.location}</span>
+    <span class="mono motif-label">Ambient Signal</span>
+  </div>
+</aside>
+
+<style>
+  .vitals-card {
+    padding: 1.55rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.15rem;
+  }
+
+  .vitals-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .tz-badge {
+    font-size: 0.7rem;
+    padding: 0.24rem 0.56rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text-muted);
+  }
+
+  .clock-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .ist-time {
+    font-size: clamp(2rem, 3.2vw, 2.5rem);
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    line-height: 1.1;
+  }
+
+  .ist-date {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+
+  .ecg-shell {
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background:
+      linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px) 0 0 / 22px 22px,
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px) 0 0 / 22px 22px,
+      var(--surface-subtle);
+    padding: 0.45rem 0.5rem;
+  }
+
+  .ecg-shell svg {
+    display: block;
+    width: 100%;
+    height: 68px;
+  }
+
+  .ecg-track {
+    color: var(--border);
+    opacity: 0.75;
+  }
+
+  .ecg-pulse {
+    stroke-dasharray: 120 420;
+    stroke-dashoffset: 540;
+    animation: ecgSweep 2.6s linear infinite;
+    filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.45));
+  }
+
+  @keyframes ecgSweep {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .vitals-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+  }
+
+  .motif-label {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+</style>
+
+<script>
+  const timeEl = document.getElementById('ist-time');
+  const dateEl = document.getElementById('ist-date');
+
+  const timeFmt = new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  });
+
+  const dateFmt = new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+
+  const tick = () => {
+    const now = new Date();
+    if (timeEl) timeEl.textContent = timeFmt.format(now);
+    if (dateEl) dateEl.textContent = `${dateFmt.format(now)} · Greater Noida`;
+  };
+
+  tick();
+  const intervalId = window.setInterval(tick, 1000);
+  window.addEventListener('beforeunload', () => clearInterval(intervalId));
+</script>
