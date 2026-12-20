@@ -1,0 +1,249 @@
+---
+import { PROFILE } from '../data/profile';
+---
+
+<section id="profile" class="bento-card span-8 hero-card">
+  <div class="hero-top">
+    <div class="portrait-wrap" data-portrait-wrap>
+      <img
+        id="hero-portrait"
+        src={PROFILE.photoUrl}
+        alt={`Portrait of ${PROFILE.name}`}
+        width="160"
+        height="160"
+        loading="eager"
+        decoding="async"
+      />
+      <div class="portrait-fallback" aria-hidden="true">
+        {PROFILE.initials}
+      </div>
+      <span class="orbit-ring" aria-hidden="true"></span>
+    </div>
+
+    <div class="hero-meta">
+      <div class="status-pill">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>{PROFILE.status}</span>
+      </div>
+
+      <h1 class="hero-title">
+        Hi, I'm <span class="gradient-text">{PROFILE.name}</span>
+      </h1>
+
+      <p class="hero-subtitle">
+        {PROFILE.role} at <strong>{PROFILE.hospital}</strong> · {PROFILE.location}
+      </p>
+    </div>
+  </div>
+
+  <p class="hero-tagline">{PROFILE.tagline}</p>
+
+  <div class="hero-actions">
+    <button class="btn btn-primary" type="button" data-open-contact>
+      Compose Email
+    </button>
+    <button
+      class="btn"
+      type="button"
+      data-copy={PROFILE.email}
+      data-copy-label={`Copied ${PROFILE.email}`}
+    >
+      Copy Email
+    </button>
+    <a class="btn" href={PROFILE.secondaryUrl} target="_blank" rel="noopener noreferrer">
+      {PROFILE.secondaryDomain} ↗
+    </a>
+  </div>
+
+  <div class="hero-chips">
+    <span class="chip">🩺 MBBS Intern</span>
+    <span class="chip">🏥 Sharda Hospital</span>
+    <span class="chip">🚀 Astro Static</span>
+    <span class="chip">☁️ Cloudflare Pages</span>
+  </div>
+</section>
+
+<style>
+  .hero-card {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.35rem;
+  }
+
+  .hero-top {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .portrait-wrap {
+    position: relative;
+    flex: 0 0 116px;
+    width: 116px;
+    height: 116px;
+    border-radius: 50%;
+    padding: 4px;
+    background: linear-gradient(135deg, var(--cyan), var(--violet), var(--pink));
+  }
+
+  .portrait-wrap img,
+  .portrait-fallback {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    background: #101226;
+  }
+
+  .portrait-fallback {
+    display: none;
+    place-items: center;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, #0e7490, #6d28d9, #be185d);
+  }
+
+  .portrait-wrap.is-fallback img {
+    display: none;
+  }
+
+  .portrait-wrap.is-fallback .portrait-fallback {
+    display: grid;
+  }
+
+  .orbit-ring {
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    border: 1px dashed rgba(34, 211, 238, 0.42);
+    animation: spin 26s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    align-self: flex-start;
+    padding: 0.3rem 0.72rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    color: var(--text-muted);
+  }
+
+  .pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--emerald);
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+    animation: pulse 2.2s infinite;
+  }
+
+  @keyframes pulse {
+    0% {
+      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65);
+    }
+    70% {
+      box-shadow: 0 0 0 8px rgba(52, 211, 153, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0);
+    }
+  }
+
+  .hero-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-subtitle {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--text-muted);
+  }
+
+  .hero-tagline {
+    margin: 0;
+    max-width: 60ch;
+    color: var(--text-muted);
+    font-size: 0.98rem;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .hero-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .chip {
+    padding: 0.34rem 0.72rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 600px) {
+    .hero-card {
+      padding: 1.4rem;
+    }
+    .hero-top {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .portrait-wrap {
+      width: 96px;
+      height: 96px;
+      flex-basis: 96px;
+    }
+  }
+</style>
+
+<script>
+  const img = document.getElementById('hero-portrait') as HTMLImageElement | null;
+  const wrap = document.querySelector<HTMLElement>('[data-portrait-wrap]');
+
+  const activateFallback = () => {
+    wrap?.classList.add('is-fallback');
+  };
+
+  if (img) {
+    if (img.complete && img.naturalWidth === 0) {
+      activateFallback();
+    } else {
+      img.addEventListener('error', activateFallback, { once: true });
+    }
+  }
+</script>
