@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import HeroBento from '../components/HeroBento.astro';
+import VitalsClockCard from '../components/VitalsClockCard.astro';
+import AstroTerminalCard from '../components/AstroTerminalCard.astro';
+import FocusTabsCard from '../components/FocusTabsCard.astro';
+import SocialLinksGrid from '../components/SocialLinksGrid.astro';
+---
+
+<BaseLayout>
+  <Navbar />
+
+  <main class="bento-grid">
+    <HeroBento />
+    <VitalsClockCard />
+    <AstroTerminalCard />
+    <FocusTabsCard />
+    <SocialLinksGrid />
+  </main>
+</BaseLayout>
