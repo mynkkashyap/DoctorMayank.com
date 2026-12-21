@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import SeoHead from '../components/SeoHead.astro';
 import StarfieldCanvas from '../components/StarfieldCanvas.astro';
 import ContactDrawer from '../components/ContactDrawer.astro';
 import Toast from '../components/Toast.astro';
@@ -8,37 +9,20 @@ import { PROFILE } from '../data/profile';
 interface Props {
   title?: string;
   description?: string;
+  noindex?: boolean;
 }
 
 const {
-  title = `${PROFILE.name} — ${PROFILE.role} | ${PROFILE.primaryDomain}`,
-  description = `${PROFILE.name}, ${PROFILE.role} at ${PROFILE.hospital}, ${PROFILE.location}. Astro-powered portfolio hosted on Cloudflare Pages at ${PROFILE.primaryDomain}.`,
+  title = `${PROFILE.name} — ${PROFILE.role} at ${PROFILE.hospital}, Greater Noida | ${PROFILE.primaryDomain}`,
+  description = `Official portfolio of ${PROFILE.name}, ${PROFILE.role} at ${PROFILE.hospital}, ${PROFILE.location}. Connect via ${PROFILE.primaryDomain}, ${PROFILE.secondaryDomain}, GitHub, Instagram, or email.`,
+  noindex = false,
 } = Astro.props;
-
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? PROFILE.primaryUrl);
 ---
 
 <!doctype html>
 <html lang="en" data-theme="dark">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl.href} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#070711" />
-
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalUrl.href} />
-    <meta property="og:image" content={PROFILE.photoUrl} />
-
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={PROFILE.photoUrl} />
+    <SeoHead title={title} description={description} noindex={noindex} />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -99,7 +83,6 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? PROFILE.primaryUr
         return ok;
       };
 
-      // Delegated one-click copy handler for any [data-copy] trigger
       document.addEventListener('click', async (event) => {
         const target = event.target as HTMLElement | null;
         const copyTrigger = target?.closest<HTMLElement>('[data-copy]');
@@ -125,7 +108,6 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? PROFILE.primaryUr
         }
       });
 
-      // Delegated cursor spotlight glow on Bento cards
       document.addEventListener('pointermove', (event) => {
         const target = event.target as HTMLElement | null;
         const card = target?.closest<HTMLElement>('.bento-card');
