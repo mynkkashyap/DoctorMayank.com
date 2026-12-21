@@ -1,0 +1,775 @@
+---
+import { DAILY_LOGS } from '../data/dailyLog';
+
+const latest = DAILY_LOGS[0];
+const firstMcq = latest.mcqs[0];
+const letters = ['A', 'B', 'C', 'D'] as const;
+
+const buildCopyText = (entry: (typeof DAILY_LOGS)[number]) =>
+  `${entry.displayDate} — ${entry.title}\n${entry.pearls.map((p) => `• ${p}`).join('\n')}\n\n— doctormayank.com/#today`;
+
+// Escape "<" so strings like "<35%" are always safe inside a JSON <script> tag
+const serializedLogs = JSON.stringify(DAILY_LOGS).replace(/</g, '\\u003c');
+---
+
+<section
+  id="today"
+  class="bento-card span-12 daily-card"
+  aria-labelledby="daily-learning-heading"
+>
+  <div class="daily-topbar">
+    <div class="topbar-left">
+      <span class="eyebrow">✦ What I Learned Today</span>
+      <span class="rotation-pill mono" id="daily-rotation">{latest.rotation}</span>
+    </div>
+
+    <div class="day-switcher" role="group" aria-label="Select learning log date">
+      {DAILY_LOGS.map((entry, idx) => (
+        <button
+          type="button"
+          class:list={['day-pill mono', { 'is-active': idx === 0 }]}
+          aria-pressed={idx === 0 ? 'true' : 'false'}
+          data-day-index={idx}
+        >
+          {entry.displayDate}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="daily-grid">
+    <!-- Left column: Server-rendered clinical takeaways -->
+    <div class="learn-col">
+      <p class="learn-date mono" id="daily-date">{latest.displayDate}</p>
+      <h2 id="daily-learning-heading" class="learn-title">{latest.title}</h2>
+      <p class="learn-summary" id="daily-summary">{latest.summary}</p>
+
+      <ul class="pearl-list" id="daily-pearls">
+        {latest.pearls.map((pearl) => (
+          <li>{pearl}</li>
+        ))}
+      </ul>
+
+      <div class="learn-footer">
+        <div class="tag-row" id="daily-tags">
+          {latest.tags.map((tag) => (
+            <span class="tag mono">{tag}</span>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          id="copy-daily-btn"
+          class="copy-pearl mono"
+          data-copy={buildCopyText(latest)}
+          data-copy-label={`Copied notes from ${latest.displayDate}`}
+        >
+          Copy Notes
+        </button>
+      </div>
+    </div>
+
+    <!-- Right column: Interactive MCQ widget -->
+    <div class="mcq-col" aria-label="Multiple choice self-check">
+      <div class="mcq-head">
+        <span class="mcq-topic mono" id="mcq-topic">{firstMcq.topic}</span>
+        <div class="mcq-stats mono">
+          <span id="mcq-counter">Q1 / {latest.mcqs.length}</span>
+          <span class="score-pill" id="mcq-score">Score 0 / {latest.mcqs.length}</span>
+        </div>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="mcq-progress" style="width: 0%;"></div>
+      </div>
+
+      <p class="mcq-question" id="mcq-question">{firstMcq.question}</p>
+
+      <div class="mcq-options" id="mcq-options" role="group" aria-label="Answer options">
+        {firstMcq.options.map((opt, idx) => (
+          <button type="button" class="mcq-opt" data-opt-index={idx}>
+            <span class="opt-key mono">{letters[idx]}</span>
+            <span class="opt-text">{opt}</span>
+            <span class="opt-badge mono" aria-hidden="true"></span>
+          </button>
+        ))}
+      </div>
+
+      <div id="mcq-feedback" class="mcq-feedback is-hidden" role="status" aria-live="polite">
+        <strong id="mcq-verdict" class="mono"></strong>
+        <p id="mcq-explanation"></p>
+      </div>
+
+      <div class="mcq-controls">
+        <button type="button" class="btn nav-q-btn" id="mcq-prev" disabled>
+          ← Prev
+        </button>
+        <button type="button" class="btn nav-q-btn" id="mcq-reset">
+          Reset Day
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary nav-q-btn"
+          id="mcq-next"
+          disabled={latest.mcqs.length <= 1}
+        >
+          Next →
+        </button>
+      </div>
+
+      <div id="mcq-complete" class="mcq-complete is-hidden">
+        <span id="mcq-complete-text" class="mono"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script id="daily-log-data" type="application/json" set:html={serializedLogs} />
+
+<style>
+  .daily-card {
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+  }
+
+  .daily-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+  }
+
+  .topbar-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .rotation-pill {
+    font-size: 0.72rem;
+    padding: 0.24rem 0.6rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--violet);
+  }
+
+  .day-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .day-pill {
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text-muted);
+    font-size: 0.73rem;
+    padding: 0.32rem 0.72rem;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .day-pill:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+
+  .day-pill.is-active {
+    color: #fff;
+    border-color: transparent;
+    background: linear-gradient(120deg, #0891b2, #7c3aed);
+  }
+
+  .daily-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .learn-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .learn-date {
+    margin: 0;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+  }
+
+  .learn-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+    line-height: 1.2;
+  }
+
+  .learn-summary {
+    margin: 0;
+    font-size: 0.94rem;
+    color: var(--text-muted);
+  }
+
+  .pearl-list {
+    margin: 0.15rem 0 0;
+    padding-left: 1.15rem;
+    display: grid;
+    gap: 0.55rem;
+    font-size: 0.91rem;
+    color: var(--text);
+  }
+
+  .pearl-list li::marker {
+    color: var(--cyan);
+  }
+
+  .learn-footer {
+    margin-top: 0.35rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .tag {
+    font-size: 0.72rem;
+    padding: 0.25rem 0.58rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text-muted);
+  }
+
+  .copy-pearl {
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text-muted);
+    font-size: 0.73rem;
+    padding: 0.34rem 0.7rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .copy-pearl:hover {
+    border-color: var(--cyan);
+    color: var(--text);
+  }
+
+  /* MCQ Panel */
+  .mcq-col {
+    padding: 1.25rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .mcq-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .mcq-topic {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--cyan);
+  }
+
+  .mcq-stats {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+  }
+
+  .score-pill {
+    padding: 0.2rem 0.56rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--bg-elevated-strong);
+    color: var(--text);
+  }
+
+  .progress-track {
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background: var(--border);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(90deg, var(--cyan), var(--violet), var(--pink));
+    transition: width 0.28s ease;
+  }
+
+  .mcq-question {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  .mcq-options {
+    display: grid;
+    gap: 0.52rem;
+  }
+
+  .mcq-opt {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.68rem 0.85rem;
+    text-align: left;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--bg-elevated-strong);
+    color: var(--text);
+    font-size: 0.89rem;
+    cursor: pointer;
+    transition: border-color 0.18s ease, transform 0.16s ease, background-color 0.18s ease;
+  }
+
+  .mcq-opt:not(:disabled):hover {
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+  }
+
+  .mcq-opt:disabled {
+    cursor: default;
+  }
+
+  .opt-key {
+    flex: 0 0 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .opt-text {
+    flex: 1;
+    line-height: 1.38;
+  }
+
+  .opt-badge {
+    flex-shrink: 0;
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+
+  .mcq-opt.is-correct {
+    border-color: var(--emerald);
+    background: color-mix(in srgb, var(--emerald) 14%, var(--bg-elevated-strong));
+  }
+
+  .mcq-opt.is-correct .opt-key {
+    border-color: var(--emerald);
+    color: var(--emerald);
+  }
+
+  .mcq-opt.is-correct .opt-badge {
+    color: var(--emerald);
+  }
+
+  .mcq-opt.is-wrong {
+    border-color: var(--pink);
+    background: color-mix(in srgb, var(--pink) 13%, var(--bg-elevated-strong));
+  }
+
+  .mcq-opt.is-wrong .opt-key {
+    border-color: var(--pink);
+    color: var(--pink);
+  }
+
+  .mcq-opt.is-wrong .opt-badge {
+    color: var(--pink);
+  }
+
+  .mcq-opt.is-muted {
+    opacity: 0.56;
+  }
+
+  .mcq-feedback {
+    padding: 0.8rem 0.92rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--bg-elevated-strong);
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .mcq-feedback.is-hidden {
+    display: none;
+  }
+
+  .mcq-feedback.verdict-correct {
+    border-color: color-mix(in srgb, var(--emerald) 55%, var(--border));
+  }
+
+  .mcq-feedback.verdict-wrong {
+    border-color: color-mix(in srgb, var(--pink) 55%, var(--border));
+  }
+
+  .mcq-feedback strong {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .mcq-feedback.verdict-correct strong {
+    color: var(--emerald);
+  }
+
+  .mcq-feedback.verdict-wrong strong {
+    color: var(--pink);
+  }
+
+  .mcq-feedback p {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    line-height: 1.48;
+  }
+
+  .mcq-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.1rem;
+  }
+
+  .nav-q-btn {
+    padding: 0.5rem 0.85rem;
+    font-size: 0.82rem;
+  }
+
+  .nav-q-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  #mcq-next {
+    margin-left: auto;
+  }
+
+  .mcq-complete {
+    padding: 0.55rem 0.8rem;
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--cyan);
+    font-size: 0.76rem;
+    color: var(--cyan);
+    text-align: center;
+  }
+
+  .mcq-complete.is-hidden {
+    display: none;
+  }
+
+  @media (max-width: 960px) {
+    .daily-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .daily-card {
+      padding: 1.35rem;
+    }
+    .mcq-col {
+      padding: 1rem;
+    }
+    #mcq-next {
+      margin-left: 0;
+    }
+  }
+</style>
+
+<script>
+  import type { DailyLearningEntry } from '../data/dailyLog';
+
+  const STORAGE_KEY = 'mk-daily-mcq-v1';
+  const LETTERS = ['A', 'B', 'C', 'D'] as const;
+
+  const dataNode = document.getElementById('daily-log-data');
+  const rawJson = dataNode?.textContent;
+
+  if (rawJson) {
+    const logs = JSON.parse(rawJson) as DailyLearningEntry[];
+    if (logs.length > 0) {
+      type SavedAnswers = Record<string, Record<string, number>>;
+
+      const loadAnswers = (): SavedAnswers => {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? (JSON.parse(raw) as SavedAnswers) : {};
+        } catch {
+          return {};
+        }
+      };
+
+      const saveAnswers = (state: SavedAnswers) => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // Ignore storage quota or private browsing errors
+        }
+      };
+
+      const answers = loadAnswers();
+      let activeDayIdx = 0;
+      let activeQIdx = 0;
+
+      const dayButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-day-index]'));
+      const rotationEl = document.getElementById('daily-rotation');
+      const dateEl = document.getElementById('daily-date');
+      const titleEl = document.getElementById('daily-learning-heading');
+      const summaryEl = document.getElementById('daily-summary');
+      const pearlsEl = document.getElementById('daily-pearls');
+      const tagsEl = document.getElementById('daily-tags');
+      const copyBtn = document.getElementById('copy-daily-btn') as HTMLButtonElement | null;
+
+      const topicEl = document.getElementById('mcq-topic');
+      const counterEl = document.getElementById('mcq-counter');
+      const scoreEl = document.getElementById('mcq-score');
+      const progressEl = document.getElementById('mcq-progress');
+      const questionEl = document.getElementById('mcq-question');
+      const optionsEl = document.getElementById('mcq-options');
+      const feedbackEl = document.getElementById('mcq-feedback');
+      const verdictEl = document.getElementById('mcq-verdict');
+      const explanationEl = document.getElementById('mcq-explanation');
+      const prevBtn = document.getElementById('mcq-prev') as HTMLButtonElement | null;
+      const nextBtn = document.getElementById('mcq-next') as HTMLButtonElement | null;
+      const resetBtn = document.getElementById('mcq-reset') as HTMLButtonElement | null;
+      const completeEl = document.getElementById('mcq-complete');
+      const completeTextEl = document.getElementById('mcq-complete-text');
+
+      const emitToast = (message: string) => {
+        window.dispatchEvent(new CustomEvent('mk-toast', { detail: { message } }));
+      };
+
+      const getDayStats = (entry: DailyLearningEntry) => {
+        const dayMap = answers[entry.date] ?? {};
+        let answered = 0;
+        let correct = 0;
+        for (const q of entry.mcqs) {
+          if (typeof dayMap[q.id] === 'number') {
+            answered += 1;
+            if (dayMap[q.id] === q.correctIndex) correct += 1;
+          }
+        }
+        return { dayMap, answered, correct, total: entry.mcqs.length };
+      };
+
+      const renderQuiz = () => {
+        const entry = logs[activeDayIdx];
+        const q = entry.mcqs[activeQIdx];
+        const { dayMap, answered, correct, total } = getDayStats(entry);
+        const picked = dayMap[q.id];
+        const isAnswered = typeof picked === 'number';
+
+        if (topicEl) topicEl.textContent = q.topic;
+        if (counterEl) counterEl.textContent = `Q${activeQIdx + 1} / ${total}`;
+        if (scoreEl) scoreEl.textContent = `Score ${correct} / ${total}`;
+        if (progressEl) {
+          progressEl.style.width = `${Math.round((answered / Math.max(total, 1)) * 100)}%`;
+        }
+        if (questionEl) questionEl.textContent = q.question;
+
+        if (optionsEl) {
+          optionsEl.replaceChildren();
+          q.options.forEach((optText, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'mcq-opt';
+            btn.disabled = isAnswered;
+
+            const keySpan = document.createElement('span');
+            keySpan.className = 'opt-key mono';
+            keySpan.textContent = LETTERS[idx];
+
+            const textSpan = document.createElement('span');
+            textSpan.className = 'opt-text';
+            textSpan.textContent = optText;
+
+            const badgeSpan = document.createElement('span');
+            badgeSpan.className = 'opt-badge mono';
+            badgeSpan.setAttribute('aria-hidden', 'true');
+
+            if (isAnswered) {
+              if (idx === q.correctIndex) {
+                btn.classList.add('is-correct');
+                badgeSpan.textContent = 'Correct';
+              } else if (idx === picked) {
+                btn.classList.add('is-wrong');
+                badgeSpan.textContent = 'Your pick';
+              } else {
+                btn.classList.add('is-muted');
+              }
+            }
+
+            btn.append(keySpan, textSpan, badgeSpan);
+            btn.addEventListener('click', () => {
+              if (typeof (answers[entry.date] ?? {})[q.id] === 'number') return;
+              if (!answers[entry.date]) answers[entry.date] = {};
+              answers[entry.date][q.id] = idx;
+              saveAnswers(answers);
+
+              const updated = getDayStats(entry);
+              renderQuiz();
+
+              if (updated.answered === updated.total) {
+                emitToast(`Finished ${entry.displayDate}: ${updated.correct}/${updated.total}`);
+              }
+            });
+
+            optionsEl.appendChild(btn);
+          });
+        }
+
+        if (feedbackEl && verdictEl && explanationEl) {
+          if (isAnswered) {
+            const isRight = picked === q.correctIndex;
+            feedbackEl.classList.remove('is-hidden', 'verdict-correct', 'verdict-wrong');
+            feedbackEl.classList.add(isRight ? 'verdict-correct' : 'verdict-wrong');
+            verdictEl.textContent = isRight
+              ? 'Correct · Key takeaway locked in'
+              : `Review · Correct answer is ${LETTERS[q.correctIndex]}`;
+            explanationEl.textContent = q.explanation;
+          } else {
+            feedbackEl.classList.add('is-hidden');
+            feedbackEl.classList.remove('verdict-correct', 'verdict-wrong');
+          }
+        }
+
+        if (prevBtn) prevBtn.disabled = activeQIdx === 0;
+        if (nextBtn) nextBtn.disabled = activeQIdx >= total - 1;
+
+        if (completeEl && completeTextEl) {
+          if (answered === total) {
+            completeEl.classList.remove('is-hidden');
+            completeTextEl.textContent = `Completed ${entry.displayDate} · Final score: ${correct} / ${total}`;
+          } else {
+            completeEl.classList.add('is-hidden');
+          }
+        }
+      };
+
+      const renderDay = (idx: number) => {
+        activeDayIdx = idx;
+        activeQIdx = 0;
+        const entry = logs[idx];
+
+        dayButtons.forEach((btn) => {
+          const isActive = Number(btn.dataset.dayIndex) === idx;
+          btn.classList.toggle('is-active', isActive);
+          btn.setAttribute('aria-pressed', String(isActive));
+        });
+
+        if (rotationEl) rotationEl.textContent = entry.rotation;
+        if (dateEl) dateEl.textContent = entry.displayDate;
+        if (titleEl) titleEl.textContent = entry.title;
+        if (summaryEl) summaryEl.textContent = entry.summary;
+
+        if (pearlsEl) {
+          pearlsEl.replaceChildren(
+            ...entry.pearls.map((pearl) => {
+              const li = document.createElement('li');
+              li.textContent = pearl;
+              return li;
+            })
+          );
+        }
+
+        if (tagsEl) {
+          tagsEl.replaceChildren(
+            ...entry.tags.map((tag) => {
+              const span = document.createElement('span');
+              span.className = 'tag mono';
+              span.textContent = tag;
+              return span;
+            })
+          );
+        }
+
+        if (copyBtn) {
+          copyBtn.dataset.copy = `${entry.displayDate} — ${entry.title}\n${entry.pearls
+            .map((p) => `• ${p}`)
+            .join('\n')}\n\n— doctormayank.com/#today`;
+          copyBtn.dataset.copyLabel = `Copied notes from ${entry.displayDate}`;
+        }
+
+        renderQuiz();
+      };
+
+      dayButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.dayIndex);
+          if (!Number.isNaN(idx) && logs[idx]) renderDay(idx);
+        });
+      });
+
+      prevBtn?.addEventListener('click', () => {
+        if (activeQIdx > 0) {
+          activeQIdx -= 1;
+          renderQuiz();
+        }
+      });
+
+      nextBtn?.addEventListener('click', () => {
+        const total = logs[activeDayIdx].mcqs.length;
+        if (activeQIdx < total - 1) {
+          activeQIdx += 1;
+          renderQuiz();
+        }
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        const entry = logs[activeDayIdx];
+        delete answers[entry.date];
+        saveAnswers(answers);
+        activeQIdx = 0;
+        renderQuiz();
+        emitToast(`Reset quiz for ${entry.displayDate}`);
+      });
+
+      renderQuiz();
+    }
+  }
+</script>
