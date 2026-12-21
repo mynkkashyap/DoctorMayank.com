@@ -1,0 +1,138 @@
+---
+import { PROFILE, SOCIAL_LINKS } from '../data/profile';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  image = PROFILE.photoUrl,
+  noindex = false,
+} = Astro.props;
+
+const siteOrigin = Astro.site ?? new URL(PROFILE.primaryUrl);
+const normalizedPath = Astro.url.pathname.endsWith('/')
+  ? Astro.url.pathname
+  : `${Astro.url.pathname}/`;
+const canonicalUrl = new URL(normalizedPath, siteOrigin).href;
+
+const sameAsLinks = SOCIAL_LINKS.filter((item) =>
+  item.href.startsWith('https://') && item.href !== PROFILE.primaryUrl
+).map((item) => item.href);
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${PROFILE.primaryUrl}/#website`,
+      url: `${PROFILE.primaryUrl}/`,
+      name: `${PROFILE.name} | ${PROFILE.primaryDomain}`,
+      description,
+      inLanguage: 'en-IN',
+      publisher: {
+        '@id': `${PROFILE.primaryUrl}/#person`,
+      },
+    },
+    {
+      '@type': 'ProfilePage',
+      '@id': `${canonicalUrl}#profilepage`,
+      url: canonicalUrl,
+      name: title,
+      description,
+      isPartOf: {
+        '@id': `${PROFILE.primaryUrl}/#website`,
+      },
+      mainEntity: {
+        '@id': `${PROFILE.primaryUrl}/#person`,
+      },
+    },
+    {
+      '@type': 'Person',
+      '@id': `${PROFILE.primaryUrl}/#person`,
+      name: PROFILE.name,
+      givenName: 'Mayank',
+      familyName: 'Kashyap',
+      jobTitle: PROFILE.role,
+      description: `${PROFILE.name} is an ${PROFILE.role} at ${PROFILE.hospital}, ${PROFILE.location}.`,
+      url: `${PROFILE.primaryUrl}/`,
+      image: {
+        '@type': 'ImageObject',
+        url: PROFILE.photoUrl,
+      },
+      email: `mailto:${PROFILE.email}`,
+      worksFor: {
+        '@type': 'Hospital',
+        name: PROFILE.hospital,
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: 'Greater Noida',
+          addressRegion: 'Uttar Pradesh',
+          addressCountry: 'IN',
+        },
+      },
+      homeLocation: {
+        '@type': 'Place',
+        name: 'Greater Noida, Uttar Pradesh, India',
+      },
+      knowsAbout: [
+        'Clinical Medicine',
+        'MBBS Internship',
+        'Medical Education',
+        'Astro Web Framework',
+        'Cloudflare Pages',
+      ],
+      sameAs: sameAsLinks,
+    },
+  ],
+};
+---
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="author" content={PROFILE.name} />
+<meta
+  name="keywords"
+  content="Mayank Kashyap, Dr Mayank Kashyap, doctormayank, doctormayank.com, mayankkashyap.in, MBBS Intern, Sharda Hospital, Greater Noida, mynkkashyap"
+/>
+<meta
+  name="robots"
+  content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1'}
+/>
+<meta name="geo.region" content="IN-UP" />
+<meta name="geo.placename" content="Greater Noida" />
+
+<link rel="canonical" href={canonicalUrl} />
+<link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta name="theme-color" content="#070711" />
+
+<!-- Open Graph -->
+<meta property="og:site_name" content={PROFILE.name} />
+<meta property="og:locale" content="en_IN" />
+<meta property="og:type" content="profile" />
+<meta property="profile:first_name" content="Mayank" />
+<meta property="profile:last_name" content="Kashyap" />
+<meta property="profile:username" content="mynkkashyap" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:image" content={image} />
+<meta property="og:image:alt" content={`${PROFILE.name} — ${PROFILE.role} at ${PROFILE.hospital}`} />
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={image} />
+<meta name="twitter:image:alt" content={`${PROFILE.name} — ${PROFILE.role} at ${PROFILE.hospital}`} />
+
+<!-- Structured Data (JSON-LD) -->
+<script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
