@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="MK medical monogram favicon">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#111827"/>
+      <stop offset="1" stop-color="#030712"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- MK monogram -->
+  <path d="M82 354V158l104 83 104-83v196h-66V276l-38 31-38-31v78z" fill="#f8fafc"/>
+  <path d="M302 158h66v77l75-77h-0l-76 98 78 98h-83l-60-77v77h-66V158z" fill="url(#blue)"/>
+  <!-- Stethoscope tubing and earpieces -->
+  <path d="M197 145c-1-35 19-55 47-55 18 0 31 9 39 23M315 113c22 8 35 26 35 49 0 38-24 57-50 78-27 22-49 43-49 77 0 29 21 50 49 50 21 0 36-10 46-27" fill="none" stroke="#e2e8f0" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="282" cy="111" r="13" fill="#f8fafc"/>
+  <circle cx="315" cy="113" r="13" fill="#f8fafc"/>
+  <circle cx="346" cy="341" r="25" fill="none" stroke="#e2e8f0" stroke-width="11"/>
+  <circle cx="346" cy="341" r="10" fill="#38bdf8"/>
+</svg>
