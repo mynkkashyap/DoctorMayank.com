@@ -4,7 +4,7 @@ import Navbar from '../components/Navbar.astro';
 import { PROFILE } from '../data/profile';
 ---
 
-<BaseLayout title={`404 — Lost in Orbit | ${PROFILE.primaryDomain}`}>
+<BaseLayout title={`404 — Lost in Orbit | ${PROFILE.primaryDomain}`} noindex={true}>
   <Navbar />
 
   <main class="not-found">
