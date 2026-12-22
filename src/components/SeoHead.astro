@@ -1,5 +1,6 @@
 ---
 import { PROFILE, SOCIAL_LINKS } from '../data/profile';
+import { RESEARCH_PROFILE, RESEARCH_PUBLICATIONS } from '../data/research';
 
 interface Props {
   title: string;
@@ -21,9 +22,60 @@ const normalizedPath = Astro.url.pathname.endsWith('/')
   : `${Astro.url.pathname}/`;
 const canonicalUrl = new URL(normalizedPath, siteOrigin).href;
 
-const sameAsLinks = SOCIAL_LINKS.filter((item) =>
-  item.href.startsWith('https://') && item.href !== PROFILE.primaryUrl
-).map((item) => item.href);
+const sameAsLinks = Array.from(
+  new Set([
+    ...SOCIAL_LINKS.filter(
+      (item) => item.href.startsWith('https://') && item.href !== PROFILE.primaryUrl
+    ).map((item) => item.href),
+    RESEARCH_PROFILE.url,
+  ])
+);
+
+const articleNodes = RESEARCH_PUBLICATIONS.map((pub) => ({
+  '@type': 'ScholarlyArticle',
+  '@id': `${PROFILE.primaryUrl}/#paper-${pub.id}`,
+  headline: pub.title,
+  name: pub.title,
+  description: pub.summary,
+  inLanguage: 'en',
+  author: {
+    '@id': `${PROFILE.primaryUrl}/#person`,
+  },
+  ...(pub.publishedDate ? { datePublished: pub.publishedDate } : {}),
+  ...(pub.journal
+    ? {
+        isPartOf: {
+          '@type': 'PublicationIssue',
+          ...(pub.issue ? { issueNumber: pub.issue } : {}),
+          isPartOf: {
+            '@type': 'PublicationVolume',
+            ...(pub.volume ? { volumeNumber: pub.volume } : {}),
+            isPartOf: {
+              '@type': 'Periodical',
+              name: pub.journal,
+            },
+          },
+        },
+      }
+    : {}),
+  ...(pub.pages ? { pagination: pub.pages } : {}),
+  ...(pub.doi
+    ? {
+        identifier: {
+          '@type': 'PropertyValue',
+          propertyID: 'DOI',
+          value: pub.doi,
+        },
+      }
+    : {}),
+  url: pub.doiUrl ?? pub.researchUrl,
+  sameAs: [pub.researchUrl],
+  about: pub.topics,
+  contentLocation: {
+    '@type': 'Place',
+    name: pub.setting,
+  },
+}));
 
 const structuredData = {
   '@context': 'https://schema.org',
@@ -83,14 +135,18 @@ const structuredData = {
       knowsAbout: [
         'Clinical Medicine',
         'MBBS Internship',
+        'Public Health Research',
         'Medical Education',
         'Astro Web Framework',
         'Cloudflare Pages',
       ],
       sameAs: sameAsLinks,
     },
+    ...articleNodes,
   ],
 };
+
+const jsonLd = JSON.stringify(structuredData).replace(/</g, '\\u003c');
 ---
 
 <meta charset="UTF-8" />
@@ -100,7 +156,7 @@ const structuredData = {
 <meta name="author" content={PROFILE.name} />
 <meta
   name="keywords"
-  content="Mayank Kashyap, Dr Mayank Kashyap, doctormayank, doctormayank.com, mayankkashyap.in, MBBS Intern, Sharda Hospital, Greater Noida, mynkkashyap"
+  content="Mayank Kashyap, Dr Mayank Kashyap, doctormayank, doctormayank.com, mayankkashyap.in, MBBS Intern, Sharda Hospital, Greater Noida, ResearchGate, cervical cancer awareness, Gautam Buddh Nagar, mynkkashyap"
 />
 <meta
   name="robots"
@@ -118,7 +174,6 @@ const structuredData = {
 <link rel="manifest" href="/site.webmanifest" />
 <meta name="apple-mobile-web-app-title" content="Dr. Mayank" />
 <meta name="theme-color" content="#070711" />
-
 
 <!-- Open Graph -->
 <meta property="og:site_name" content={PROFILE.name} />
@@ -141,4 +196,4 @@ const structuredData = {
 <meta name="twitter:image:alt" content={`${PROFILE.name} — ${PROFILE.role} at ${PROFILE.hospital}`} />
 
 <!-- Structured Data (JSON-LD) -->
-<script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+<script type="application/ld+json" set:html={jsonLd} />
