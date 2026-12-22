@@ -1,0 +1,259 @@
+---
+import { RESEARCH_PROFILE, RESEARCH_PUBLICATIONS } from '../data/research';
+---
+
+<section
+  id="research"
+  class="bento-card span-12 research-card"
+  aria-labelledby="research-heading"
+>
+  <div class="research-topbar">
+    <div class="topbar-copy">
+      <span class="eyebrow">✦ Research &amp; Publications</span>
+      <h2 id="research-heading" class="research-heading">
+        Published &amp; Contributed Studies
+      </h2>
+    </div>
+
+    <div class="profile-actions">
+      <a
+        href={RESEARCH_PROFILE.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-primary rg-btn"
+      >
+        ResearchGate Profile ↗
+      </a>
+      <button
+        type="button"
+        class="btn rg-copy-btn mono"
+        data-copy={RESEARCH_PROFILE.url}
+        data-copy-label="Copied ResearchGate profile URL"
+      >
+        Copy Link
+      </button>
+    </div>
+  </div>
+
+  <div class="pub-list">
+    {RESEARCH_PUBLICATIONS.map((pub) => (
+      <article class="pub-item">
+        <div class="pub-badges">
+          <span class="badge badge-accent mono">{pub.studyType}</span>
+          <span class="badge mono">{pub.role}</span>
+          {pub.displayDate && <span class="badge mono">{pub.displayDate}</span>}
+        </div>
+
+        <h3 class="pub-title">{pub.title}</h3>
+
+        <p class="pub-meta mono">
+          {pub.journal && (
+            <span>
+              {pub.journal}
+              {pub.volume && pub.issue ? ` · Vol. ${pub.volume}, Issue ${pub.issue}` : ''}
+              {pub.pages ? ` · pp. ${pub.pages}` : ''}
+            </span>
+          )}
+          {pub.journal && pub.doi && <span aria-hidden="true"> | </span>}
+          {pub.doi && <span>DOI: {pub.doi}</span>}
+        </p>
+
+        <p class="pub-summary">{pub.summary}</p>
+        <p class="pub-setting">
+          <strong>Study setting:</strong> {pub.setting}
+        </p>
+
+        <div class="pub-footer">
+          <div class="topic-row">
+            {pub.topics.map((topic) => (
+              <span class="topic-tag mono">{topic}</span>
+            ))}
+          </div>
+
+          <div class="pub-actions">
+            <a
+              href={pub.researchUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn action-sm"
+            >
+              View on ResearchGate ↗
+            </a>
+            {pub.doiUrl && (
+              <a
+                href={pub.doiUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn action-sm"
+              >
+                DOI ↗
+              </a>
+            )}
+            <button
+              type="button"
+              class="btn action-sm mono"
+              data-copy={pub.citation}
+              data-copy-label="Copied study citation"
+            >
+              Copy Citation
+            </button>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .research-card {
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.3rem;
+  }
+
+  .research-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .topbar-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .research-heading {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+    line-height: 1.18;
+  }
+
+  .profile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .rg-btn,
+  .rg-copy-btn {
+    padding: 0.56rem 0.95rem;
+    font-size: 0.84rem;
+  }
+
+  .pub-list {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .pub-item {
+    padding: 1.35rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 0.72rem;
+    transition: border-color 0.22s ease;
+  }
+
+  .pub-item:hover {
+    border-color: color-mix(in srgb, var(--emerald) 55%, var(--border));
+  }
+
+  .pub-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+  }
+
+  .badge {
+    font-size: 0.71rem;
+    padding: 0.22rem 0.6rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--bg-elevated-strong);
+    color: var(--text-muted);
+  }
+
+  .badge-accent {
+    border-color: color-mix(in srgb, var(--emerald) 45%, var(--border));
+    color: var(--emerald);
+  }
+
+  .pub-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.08rem, 1.85vw, 1.28rem);
+    line-height: 1.32;
+    color: var(--text);
+  }
+
+  .pub-meta {
+    margin: 0;
+    font-size: 0.76rem;
+    color: var(--cyan);
+  }
+
+  .pub-summary,
+  .pub-setting {
+    margin: 0;
+    font-size: 0.91rem;
+    color: var(--text-muted);
+    line-height: 1.52;
+  }
+
+  .pub-setting strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .pub-footer {
+    margin-top: 0.2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .topic-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .topic-tag {
+    font-size: 0.71rem;
+    padding: 0.24rem 0.56rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated-strong);
+    color: var(--text-muted);
+  }
+
+  .pub-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .action-sm {
+    padding: 0.44rem 0.78rem;
+    font-size: 0.78rem;
+  }
+
+  @media (max-width: 600px) {
+    .research-card {
+      padding: 1.35rem;
+    }
+    .pub-item {
+      padding: 1.1rem;
+    }
+  }
+</style>
