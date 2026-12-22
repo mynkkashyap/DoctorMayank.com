@@ -10,7 +10,14 @@ import { SOCIAL_LINKS } from '../data/profile';
 
   <div class="social-grid">
     {SOCIAL_LINKS.map((item) => (
-      <div class:list={['bento-card social-card', `accent-${item.accent}`]}>
+          <div
+        class:list={[
+          'bento-card social-card',
+          `accent-${item.accent}`,
+          { 'is-featured': item.featured },
+        ]}
+      >
+
         <a
           href={item.href}
           class="social-link"
@@ -76,6 +83,10 @@ import { SOCIAL_LINKS } from '../data/profile';
   .social-card:hover {
     transform: translateY(-2px);
   }
+    .social-card.is-featured {
+    grid-column: 1 / -1;
+  }
+
 
   .social-link {
     display: flex;
