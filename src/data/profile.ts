@@ -7,6 +7,7 @@ export interface SocialLink {
   copyValue: string;
   accent: 'cyan' | 'violet' | 'pink' | 'amber' | 'emerald';
   external?: boolean;
+  featured?: boolean;
 }
 
 export interface FocusTab {
@@ -38,8 +39,11 @@ export const PROFILE = {
   primaryUrl: 'https://doctormayank.com',
   secondaryDomain: 'mayankkashyap.in',
   secondaryUrl: 'https://mayankkashyap.in',
-  email: 'mynkkashyap@gmail.com',
+    email: 'mynkkashyap@gmail.com',
+  researchGateUrl:
+    'https://www.researchgate.net/scientific-contributions/Mayank-Kashyap-2313129119',
   photoUrl: 'https://medscience.in/_astro/mayank_ZEBszQ.webp',
+
   tagline:
     'Navigating clinical rotations at Sharda Hospital while crafting fast, cosmic-clean web experiences with Astro and Cloudflare Pages.',
   status: 'Active on Rotations · Open to Collabs',
@@ -96,6 +100,18 @@ export const SOCIAL_LINKS: SocialLink[] = [
     accent: 'pink',
     external: true,
   },
+    {
+    id: 'researchgate',
+    label: 'ResearchGate',
+    handle: 'Mayank Kashyap — Scientific Contributions',
+    href: 'https://www.researchgate.net/scientific-contributions/Mayank-Kashyap-2313129119',
+    note: 'Publications & Cross-Sectional Research',
+    copyValue:
+      'https://www.researchgate.net/scientific-contributions/Mayank-Kashyap-2313129119',
+    accent: 'emerald',
+    external: true,
+    featured: true,
+  },
   {
     id: 'snapchat',
     label: 'Snapchat',
@@ -107,6 +123,8 @@ export const SOCIAL_LINKS: SocialLink[] = [
     external: true,
   },
 ];
+
+
 
 export const FOCUS_TABS: FocusTab[] = [
   {
