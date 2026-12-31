@@ -42,7 +42,7 @@ export const PROFILE = {
     email: 'mynkkashyap@gmail.com',
   researchGateUrl:
     'https://www.researchgate.net/scientific-contributions/Mayank-Kashyap-2313129119',
-  photoUrl: 'https://medscience.in/_astro/mayank_ZEBszQ.webp',
+  photoUrl: 'https://health-9y6.pages.dev/mayank.png',
 
   tagline:
     'Navigating clinical rotations at Sharda Hospital while crafting fast, cosmic-clean web experiences with Astro and Cloudflare Pages.',
